@@ -1,8 +1,8 @@
 package com.springboot.coffee;
 
 import jakarta.annotation.PostConstruct;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -24,7 +24,36 @@ public class CoffeeController {
         coffees.put(coffeeId, coffee1);
     }
 
-    //---------------- 여기서 부터 아래에 코드를 구현하세요! -------------------//
-    // 1. 커피 정보 수정을 위한 핸들러 메서드 구현
-    // 2. 커피 정보 삭제를 위한 핸들러 서드 구현
+
+
+
+    @PutMapping("/{coffee-id}")
+    public ResponseEntity<Map<String, Object>> update(@PathVariable("coffee-id") long coffeeId) {
+
+
+        if(!coffees.containsKey(coffeeId)){
+            return ResponseEntity.notFound().build();
+        }
+
+        Map<String, Object> coffee = coffees.get(coffeeId);
+        coffee.put("price", 5000);
+        coffee.put("korName", "바닐라 빈 라떼");
+
+        return ResponseEntity.ok(coffee);
+
+    }
+
+    @DeleteMapping("/{coffee-id}")
+    public ResponseEntity delete(@PathVariable("coffee-id") long coffeeId) {
+        if(!coffees.containsKey(coffeeId)){
+            return ResponseEntity.notFound().build();
+        }
+        coffees.remove(coffeeId);
+        return ResponseEntity.noContent().build();
+    }
+
+
+
+
+
 }

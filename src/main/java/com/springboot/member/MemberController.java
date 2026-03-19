@@ -1,8 +1,10 @@
 package com.springboot.member;
 
+
 import jakarta.annotation.PostConstruct;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.ResponseEntity;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -11,6 +13,8 @@ import java.util.Map;
 @RequestMapping("/v1/members")
 public class MemberController {
     private final Map<Long, Map<String, Object>> members = new HashMap<>();
+    static long id = 2L;
+
 
     @PostConstruct
     public void init() {
@@ -24,8 +28,53 @@ public class MemberController {
         members.put(memberId, member1);
     }
 
-    //---------------- 여기서 부터 아래에 코드를 구현하세요! --------------------//
-    // 1. 회원 정보 수정을 위한 핸들러 메서드 구현
-    // 2. 회원 정보 삭제를 위한 핸들러 메서드 구현
 
+
+
+    @PostMapping
+    public String postMember(@RequestParam("email") String email, @RequestParam("name") String name, @RequestParam("phone") String phone, Model model){
+
+        Map<String, Object> member1 = new HashMap<>();
+        long memberId = 1L;
+        member1.put("memberId", id++);
+        member1.put("email", email);
+        member1.put("name", name);
+        member1.put("phone", phone);
+
+        members.put(memberId, member1);
+
+        model.addAttribute("email", email);
+        model.addAttribute("name", name);
+        model.addAttribute("phone", phone);
+
+        return "memberResult";
+
+    }
+
+    @PutMapping("/{member-id}")
+    public ResponseEntity<Map<String,Object>> update(@PathVariable("member-id") long memberId){
+
+        if(!members.containsKey(memberId)){
+            return ResponseEntity.notFound().build();
+        }
+
+        Map<String, Object> member = members.get(memberId);
+        member.put("phone", "010-1111-2222");
+
+
+        return ResponseEntity.ok(members.get(memberId));
+    }
+
+    @DeleteMapping ("/{member-id}")
+    public ResponseEntity delete(@PathVariable("member-id") long memberId){
+
+        if(!members.containsKey(memberId)){
+            return ResponseEntity.notFound().build();
+        }
+        members.remove(memberId);
+        return ResponseEntity.noContent().build();
+    }
+
+
+    
 }
